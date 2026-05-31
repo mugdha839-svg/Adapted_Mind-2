@@ -1,0 +1,114 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ─── Helper Functions ─────────────────────────────────
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+    
+    function getUserRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+    
+    function hasRole(role) {
+      return getUserRole() == role;
+    }
+    
+    function isAdmin() {
+      return hasRole('admin');
+    }
+    
+    function isTeacher() {
+      return hasRole('teacher');
+    }
+    
+    function isStudent() {
+      return hasRole('student');
+    }
+    
+    // ─── Users ────────────────────────────────────────────
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (isOwner(userId) || isTeacher() || isAdmin());
+      allow create: if isAuthenticated() && isOwner(userId);
+      allow update: if isAuthenticated() && (isOwner(userId) || isAdmin());
+      allow delete: if isAdmin();
+    }
+    
+    // ─── Lessons ──────────────────────────────────────────
+    match /lessons/{lessonId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && (isTeacher() || isAdmin());
+      allow update: if isAuthenticated() && 
+        (resource.data.createdBy == request.auth.uid || isAdmin());
+      allow delete: if isAdmin();
+    }
+    
+    // ─── Quiz Results ─────────────────────────────────────
+    match /quizResults/{resultId} {
+      allow read: if isAuthenticated() && 
+        (resource.data.userId == request.auth.uid || isTeacher() || isAdmin());
+      allow create: if isAuthenticated() && 
+        request.resource.data.userId == request.auth.uid;
+      allow update, delete: if false; // Immutable after creation
+    }
+    
+    // ─── Progress Tracking ────────────────────────────────
+    match /progressTracking/{userId}/{document=**} {
+      allow read: if isAuthenticated() && (isOwner(userId) || isTeacher() || isAdmin());
+      allow write: if isAuthenticated() && isOwner(userId);
+    }
+    
+    // ─── Study Buddy Matches ──────────────────────────────
+    match /studyBuddyMatches/{matchId} {
+      allow read: if isAuthenticated() && 
+        (resource.data.user1Id == request.auth.uid || 
+         resource.data.user2Id == request.auth.uid ||
+         isAdmin());
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && 
+        (resource.data.user1Id == request.auth.uid || 
+         resource.data.user2Id == request.auth.uid);
+      allow delete: if false;
+    }
+    
+    // ─── Chat Messages ────────────────────────────────────
+    match /chat/{matchId}/messages/{messageId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && 
+        request.resource.data.senderId == request.auth.uid;
+      allow update, delete: if false; // Messages are immutable
+    }
+    
+    // ─── Reports ──────────────────────────────────────────
+    match /reports/{reportId} {
+      allow read: if isAuthenticated() && 
+        (resource.data.userId == request.auth.uid || isTeacher() || isAdmin());
+      allow create, update, delete: if false; // Only backend (Admin SDK) creates
+    }
+    
+    // ─── Notifications ────────────────────────────────────
+    match /notifications/{notificationId} {
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow update: if isAuthenticated() && resource.data.userId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead']);
+      allow create, delete: if false; // Only backend creates
+    }
+    
+    // ─── AI Cache ─────────────────────────────────────────
+    // No client access — Admin SDK bypasses rules
+    match /aiCache/{cacheKey} {
+      allow read, write: if false;
+    }
+    
+    // ─── Study Paths ──────────────────────────────────────
+    match /users/{userId}/studyPaths/{pathId} {
+      allow read: if isAuthenticated() && isOwner(userId);
+      allow write: if false; // Only backend writes
+    }
+  }
+}

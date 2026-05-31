@@ -1,0 +1,76 @@
+/**
+ * AdaptEd Mind — Design System Colors
+ * 
+ * All color tokens used throughout the app. Never use raw hex values
+ * in components — always reference this file.
+ */
+
+export const Colors = {
+  dark: {
+    background: '#0F0F1A',
+    surface: '#1A1A2E',
+    surfaceElevated: '#232340',
+    primary: '#7C5CFC',
+    primaryLight: '#9B82FC',
+    secondary: '#A78BFA',
+    secondaryLight: '#C4B5FD',
+    accent: '#6366F1',
+    success: '#22C55E',
+    successLight: '#4ADE80',
+    error: '#EF4444',
+    errorLight: '#F87171',
+    warning: '#F59E0B',
+    warningLight: '#FBBF24',
+    textPrimary: '#FFFFFF',
+    textSecondary: '#E5E7EB',
+    textMuted: '#9CA3AF',
+    textDisabled: '#6B7280',
+    border: '#2D2D4A',
+    borderLight: '#3D3D5C',
+    overlay: 'rgba(0, 0, 0, 0.6)',
+    shimmerBase: '#1A1A2E',
+    shimmerHighlight: '#2D2D4A',
+    cardGradientStart: '#1A1A2E',
+    cardGradientEnd: '#232340',
+    tabBarBackground: '#0F0F1A',
+    tabBarBorder: '#1A1A2E',
+    inputBackground: '#1A1A2E',
+    inputBorder: '#2D2D4A',
+    inputFocusBorder: '#7C5CFC',
+  },
+  light: {
+    background: '#FFFFFF',
+    surface: '#F5F5FF',
+    surfaceElevated: '#FFFFFF',
+    primary: '#7C5CFC',
+    primaryLight: '#9B82FC',
+    secondary: '#A78BFA',
+    secondaryLight: '#C4B5FD',
+    accent: '#6366F1',
+    success: '#22C55E',
+    successLight: '#4ADE80',
+    error: '#EF4444',
+    errorLight: '#F87171',
+    warning: '#F59E0B',
+    warningLight: '#FBBF24',
+    textPrimary: '#111827',
+    textSecondary: '#374151',
+    textMuted: '#9CA3AF',
+    textDisabled: '#D1D5DB',
+    border: '#E5E7EB',
+    borderLight: '#F3F4F6',
+    overlay: 'rgba(0, 0, 0, 0.3)',
+    shimmerBase: '#F3F4F6',
+    shimmerHighlight: '#E5E7EB',
+    cardGradientStart: '#F5F5FF',
+    cardGradientEnd: '#FFFFFF',
+    tabBarBackground: '#FFFFFF',
+    tabBarBorder: '#E5E7EB',
+    inputBackground: '#F5F5FF',
+    inputBorder: '#E5E7EB',
+    inputFocusBorder: '#7C5CFC',
+  },
+} as const;
+
+export type ThemeColors = typeof Colors.dark;
+export type ColorScheme = keyof typeof Colors;
